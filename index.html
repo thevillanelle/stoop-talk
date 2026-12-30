@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stoop Talk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button id="prev" class="icon" aria-label="Previous puzzle">&lsaquo;</button>
+    <div id="tag"><span id="brand"></span><span id="which"></span></div>
+    <button id="next" class="icon" aria-label="Next puzzle">&rsaquo;</button>
+    <span class="grow"></span>
+    <button id="btnPlayers" class="ghost">Players</button>
+    <button id="btnList" class="ghost">Puzzles</button>
+    <button id="btnStats" class="ghost">Stats</button>
+    <button id="btnHelp" class="ghost" aria-label="How to play">?</button>
+  </header>
+  <main>
+    <section id="panel" aria-label="Your guesses">
+      <p id="week"></p>
+      <p id="who" hidden></p>
+      <h1 id="question">Loading the map</h1>
+      <form id="form" autocomplete="off">
+        <label for="guess" class="sr">Your guess</label>
+        <input id="guess" type="text" inputmode="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type your guess" maxlength="90">
+        <button id="go" type="submit" class="primary">Guess</button>
+      </form>
+      <p id="count" aria-live="polite"></p>
+      <p id="msg" role="status" aria-live="polite"></p>
+      <ul id="guesses"></ul>
+      <ul id="hints"></ul>
+      <div id="result" hidden>
+        <p id="verdict"></p>
+        <p id="answer"></p>
+        <div id="famBox" hidden>
+          <h3>How everyone did</h3>
+          <ul id="famList"></ul>
+          <p id="famScore"></p>
+        </div>
+        <p id="blurb"></p>
+        <p id="names" hidden></p>
+        <div id="shareRow">
+          <button id="share" class="ghost">Share your result</button>
+          <p id="shareMsg" role="status" aria-live="polite"></p>
+          <label id="shareLbl" for="shareBox" hidden>Copy this by hand:</label>
+          <textarea id="shareBox" readonly hidden></textarea>
+        </div>
+        <div class="row">
+          <button id="again" class="primary">Next puzzle</button>
+          <button id="toList" class="ghost">All puzzles</button>
+        </div>
+        <form id="themeForm" autocomplete="off">
+          <p id="themeLine"></p>
+          <div id="themeAsk" class="row">
+            <label for="themeGuess" class="sr">Guess the week's theme</label>
+            <input id="themeGuess" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Guess the week's theme" maxlength="60">
+            <button type="submit" class="ghost">Try it</button>
+          </div>
+          <p id="themeMsg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    <section id="mapwrap" aria-label="Map">
+      <canvas id="map" tabindex="0" aria-label="Map with the puzzle marks. Drag to move, scroll or pinch to zoom, arrow keys to move, plus and minus to zoom."></canvas>
+      <div id="zoombar">
+        <button id="zout" class="icon" aria-label="Zoom out">&minus;</button>
+        <input id="zoom" type="range" min="0" max="1000" value="0" aria-label="Zoom">
+        <button id="zin" class="icon" aria-label="Zoom in">+</button>
+        <button id="recenter" class="ghost">Re-center</button>
+      </div>
+      <p id="credit"></p>
+      <p id="loading">Loading the map</p>
+    </section>
+  </main>
+  <div id="modal" class="modal" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+      <div class="mhead"><h2 id="mtitle"></h2><button id="mclose" class="ghost">Close</button></div>
+      <div id="mbody"></div>
+    </div>
+  </div>
+  <div id="pass" class="overlay" role="dialog" aria-modal="true" aria-labelledby="passTitle" hidden>
+    <div class="box">
+      <h1 id="passTitle"></h1>
+      <p>Hand over the screen. Nobody else looks until it is their turn.</p>
+      <button id="passGo" class="primary"></button>
+    </div>
+  </div>
+  <div id="setup" class="overlay" role="dialog" aria-modal="true" aria-labelledby="setupTitle" hidden>
+    <div class="box">
+      <h1 id="setupTitle">Who is playing?</h1>
+      <p>Playing alone? Just type your name, or leave it empty. Up to 6 players can share one screen, each with their own guesses. Names stay in this browser only.</p>
+      <div id="setupRows"></div>
+      <div class="row"><button id="setupAdd" class="ghost">Add another player</button><button id="setupGo" class="primary">Start playing</button></div>
+    </div>
+  </div>
+</div>
+<script src="match.js"></script>
+<script src="scores.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
