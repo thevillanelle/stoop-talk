@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stoop Talk</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -24,6 +24,11 @@
     <section id="panel" aria-label="Your guesses">
       <p id="week"></p>
       <p id="who" hidden></p>
+      <div id="gradeRow">
+        <p id="grade" aria-live="polite"></p>
+        <button id="btnFinal" class="ghost" hidden>Final result</button>
+        <button id="btnRate" class="ghost">Rate the game</button>
+      </div>
       <h1 id="question">Loading the map</h1>
       <form id="form" autocomplete="off">
         <label for="guess" class="sr">Your guess</label>
@@ -37,6 +42,7 @@
       <div id="result" hidden>
         <p id="verdict"></p>
         <p id="answer"></p>
+        <p id="pct"></p>
         <div id="famBox" hidden>
           <h3>How everyone did</h3>
           <ul id="famList"></ul>
@@ -99,8 +105,8 @@
     </div>
   </div>
 </div>
-<script src="match.js"></script>
-<script src="scores.js"></script>
-<script src="app.js"></script>
+<script src="match.js?v=2"></script>
+<script src="scores.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

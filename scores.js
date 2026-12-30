@@ -28,7 +28,11 @@
       state.players = state.players.filter(function (p) { return p.id !== pid; });
       Object.keys(state.p).forEach(function (k) { delete state.p[k][pid]; });
       delete state.themes[pid]; delete state.themeMiss[pid];
+      if (state.ratings) delete state.ratings[pid];
     },
+    // one player's rating of the game: { stars: 0 to 5, note: '' }. Saves from before ratings existed simply have none.
+    rating: function (state, pid) { var r = state.ratings && state.ratings[pid]; return { stars: r && r.stars || 0, note: r && r.note || '' }; },
+    rate: function (state, pid, stars, note) { (state.ratings = state.ratings || {})[pid] = { stars: stars, note: note }; },
     blank: blank
   };
   root.Scores = api;

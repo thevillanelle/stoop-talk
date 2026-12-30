@@ -9,7 +9,7 @@
   var view = { cx: 0, cy: 0, s: 1 }, vw = 0, vh = 0, dpr = 1, minS = 1, maxS = 120000, dirty = true;
   var userMoved = false;
   var COL = { water: '#8db3d4', paper: '#ece6dc', edge: '#cfc4b4', land: '#f6f0e4', local: '#e3dac9', tert: '#d9cdb8', prim: '#cbb99d', moto: '#b49c7c', ruby: '#e0452b', emerald: '#0b7a5c', ink: '#1c2541' };
-  var MAX_PLAYERS = 6;
+  var MAX_PLAYERS = 6, MAKER = 'Elle';
 
   // ---------- players and saved progress (all of it lives behind scores.js) ----------
   function store() { Scores.save(saved); }
@@ -28,6 +28,14 @@
     return null;
   }
   function points(r) { return r && r.done && r.won ? 4 - r.g.length : 0; }
+  // a test-style grade: points earned out of 3 for every puzzle this player has finished
+  var PASS = 65, GRADES = [[90, 'A'], [80, 'B'], [70, 'C'], [PASS, 'D'], [0, 'F']];
+  function gradeOf(pid) {
+    var done = 0, got = 0;
+    for (var i = 1; i <= N; i++) { var r = Scores.peek(saved, pid, i); if (r && r.done) { done++; got += points(r); } }
+    var pct = done ? Math.round(100 * got / (3 * done)) : 0;
+    return { done: done, got: got, max: 3 * done, pct: pct, all: done === N, letter: GRADES.filter(function (g) { return pct >= g[0]; })[0][1] };
+  }
 
   // ---------- base map ----------
   function parseBase(buf) {
@@ -314,7 +322,7 @@
   }
   function blankScreen() {
     ['guesses', 'hints', 'famList'].forEach(function (i) { $(i).innerHTML = ''; });
-    ['answer', 'blurb', 'verdict', 'names', 'famScore', 'msg', 'themeMsg', 'shareMsg', 'who', 'count'].forEach(function (i) { $(i).textContent = ''; });
+    ['answer', 'blurb', 'verdict', 'names', 'famScore', 'msg', 'themeMsg', 'shareMsg', 'who', 'count', 'pct', 'grade'].forEach(function (i) { $(i).textContent = ''; });
     $('shareBox').value = ''; $('shareBox').hidden = true; $('shareLbl').hidden = true;
     $('result').hidden = true; $('famBox').hidden = true; $('form').style.display = 'none';
   }
@@ -355,8 +363,14 @@
     var left = 3 - g.length;
     $('count').textContent = r.done ? '' : (g.length === 0 ? 'You have 3 guesses.' : 'Guess ' + (g.length + 1) + ' of 3. ' + left + (left === 1 ? ' guess left.' : ' guesses left.'));
     $('form').style.display = r.done ? 'none' : 'flex';
+    renderGrade();
     $('result').hidden = !r.done;
     if (r.done) renderResult();
+  }
+  function renderGrade() {
+    var gr = gradeOf(saved.active);
+    $('grade').textContent = gr.done ? (gr.all ? 'Your final grade: ' : 'Your grade so far: ') + gr.pct + '% · ' + gr.done + ' of ' + N + ' done' : 'Your grade starts with your first puzzle · 0 of ' + N + ' done';
+    $('btnFinal').hidden = !saved.players.some(function (p) { return gradeOf(p.id).all; });
   }
   function guessWord(n) { return n + (n === 1 ? ' guess' : ' guesses'); }
   function markNames(p) {
@@ -369,9 +383,11 @@
     var p = puz(cur), r = rec(saved.active, cur), wk = weekOf(p), n = r.g.length, t = whoseTurn(cur);
     $('verdict').textContent = r.won ? 'You got it in ' + guessWord(n) + '.' : 'Not this time.';
     $('answer').innerHTML = 'The answer: <b></b>'; $('answer').firstChild.nextSibling.textContent = p.answer;
+    var pt = points(r); $('pct').textContent = 'This puzzle: ' + Math.round(100 * pt / 3) + '%, ' + pt + ' of 3 points.';
     $('blurb').textContent = p.blurb;
     var nm = markNames(p); $('names').hidden = !nm.length; $('names').textContent = nm.length ? 'On the map: ' + nm.join(', ') + '.' : '';
     if (t && multi()) $('again').textContent = 'Pass it to ' + nameOf(t);
+    else if (gradeOf(saved.active).all) $('again').textContent = 'See your final result';
     else $('again').textContent = cur < N ? 'Next puzzle' : 'See all puzzles';
     var solved = themeDone(saved.active, p.week);
     $('themeLine').textContent = solved ? 'This week\'s theme: ' + wk.theme + '. ' + wk.say : 'This week\'s theme: ????????';
@@ -433,7 +449,7 @@
   $('again').addEventListener('click', function () {
     var t = whoseTurn(cur);
     if (t && multi()) { openPass(t); return; }
-    if (cur < N) show(cur + 1); else openList();
+    if (gradeOf(saved.active).all) openFinal(); else if (cur < N) show(cur + 1); else openList();
   });
   $('toList').addEventListener('click', openList);
   $('prev').addEventListener('click', function () { show(cur - 1); });
@@ -503,16 +519,92 @@
       para('Solved on the first guess: ' + s.by[0] + '. On the second: ' + s.by[1] + '. On the third: ' + s.by[2] + '. Missed: ' + s.by[3] + '.');
       para('Your current streak is ' + s.streak + ' in a row and your best is ' + s.best + '.');
     }
+    var gr = gradeOf(saved.active); if (gr.done) para('Your grade is ' + gr.pct + '%: ' + gr.got + ' of ' + gr.max + ' points.');
     var th = 0; data.weeks.forEach(function (w) { if (themeDone(saved.active, w.n)) th++; });
     para('You have cracked ' + th + ' of the ' + data.weeks.length + ' weekly themes.');
     if (multi()) para(familyScore());
     openModal('Your stats', d);
   }
+  // ---------- the final result, like a test handed back ----------
+  var WARM = { A: 'Top of the class. You know this city cold.', B: 'A strong pass. You clearly get around.', C: 'A solid pass. You know your way home.', D: 'You passed. The city lets you through.', F: 'Not a pass this time, but you finished the whole test, and this city is a tough grader.' };
+  function openFinal() {
+    var d = document.createElement('div');
+    function add(tag, t, cls) { var e = document.createElement(tag); e.textContent = t; if (cls) e.className = cls; d.appendChild(e); }
+    saved.players.forEach(function (pl) {
+      var g = gradeOf(pl.id); if (multi()) add('h3', pl.name);
+      if (!g.all) { add('p', (g.done ? g.pct + '% so far, with ' : 'Not started yet, with ') + g.done + ' of ' + N + ' puzzles done.'); return; }
+      add('p', g.pct + '% · ' + g.letter, 'bigGrade');
+      add('p', (g.pct >= PASS ? 'Passed. ' : 'Not passed. ') + g.got + ' of ' + g.max + ' points. ' + (g.got === g.max ? 'A perfect score. Every answer on the first guess.' : WARM[g.letter]));
+    });
+    add('p', 'Passing is ' + PASS + '%, the same as a New York Regents exam.');
+    var b = document.createElement('button'); b.className = 'primary'; b.textContent = 'Rate the game'; b.addEventListener('click', function () { openRate(); }); d.appendChild(b);
+    openModal('Final result', d);
+  }
+
+  // ---------- rate the game: kept in this browser, and sent only when the player sends it ----------
+  function gameLink() { return location.origin + location.pathname; }
+  function rateText(pid) {
+    var r = Scores.rating(saved, pid), g = gradeOf(pid);
+    return 'My ' + city.name + ' rating: ' + '★★★★★'.slice(0, r.stars) + '☆☆☆☆☆'.slice(r.stars) + ' (' + r.stars + ' of 5)\n' +
+      (r.note.trim() ? 'Note: ' + r.note.trim() + '\n' : '') +
+      (g.done ? 'My grade: ' + g.pct + '%, ' : '') + g.done + ' of ' + N + ' puzzles done\n' + gameLink();
+  }
+  function openRate(who) {
+    var pid = who || saved.active, r = Scores.rating(saved, pid), d = document.createElement('div');
+    function el(tag, t, id) { var e = document.createElement(tag); if (t) e.textContent = t; if (id) e.id = id; return e; }
+    if (multi()) {
+      var wl = el('label', 'Who is rating?'), sel = el('select', '', 'rateWho'); wl.htmlFor = 'rateWho';
+      saved.players.forEach(function (p) { var o = el('option', p.name); o.value = p.id; sel.appendChild(o); }); sel.value = pid;
+      sel.addEventListener('change', function () { openRate(sel.value); $('rateWho').focus(); });
+      var wr = el('p'); wr.appendChild(wl); wr.appendChild(document.createTextNode(' ')); wr.appendChild(sel); d.appendChild(wr);
+    }
+    var fs = el('fieldset', '', 'stars'), lg = el('legend', 'How many stars?'), labs = [], word = el('p', '', 'starWord');
+    fs.appendChild(lg);
+    function paint() { labs.forEach(function (l, i) { l.classList.toggle('on', i < r.stars); }); word.textContent = r.stars ? r.stars + ' of 5 stars' : 'No stars picked yet'; }
+    function keep() { Scores.rate(saved, pid, r.stars, r.note); store(); say(msg, ''); }
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      var l = el('label'), i = el('input'), s = el('span', '★'); i.type = 'radio'; i.name = 'stars'; i.value = n; i.checked = r.stars === n;
+      i.setAttribute('aria-label', n + (n === 1 ? ' star' : ' stars')); s.setAttribute('aria-hidden', 'true');
+      i.addEventListener('change', function () { r.stars = n; keep(); paint(); });
+      l.appendChild(i); l.appendChild(s); fs.appendChild(l); labs.push(l);
+    });
+    var nl = el('label', 'Add a note if you like'), nt = el('textarea', '', 'rateNote'); nl.htmlFor = 'rateNote'; nt.maxLength = 300; nt.rows = 3; nt.value = r.note;
+    nt.addEventListener('input', function () { r.note = nt.value; keep(); });
+    var info = el('p', 'Your rating is saved in this browser only. ' + MAKER + ' sees it only if you send it.');
+    var send = el('button', 'Send to ' + MAKER, 'rateSend'), copy = el('button', 'Copy it', 'rateCopy'), row = el('div'), msg = el('p', '', 'rateMsg'), hand = el('textarea', '', 'rateHand');
+    send.className = 'primary'; copy.className = 'ghost'; row.className = 'row'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+    hand.readOnly = true; hand.hidden = true; hand.rows = 5; hand.setAttribute('aria-label', 'Your rating, to copy by hand');
+    function ready() { if (r.stars) return true; say(msg, 'Pick your stars first.'); (fs.querySelector('input')).focus(); return false; }
+    function doCopy() {
+      var t = rateText(pid);
+      function done(ok) {
+        hand.hidden = ok;
+        if (ok) say(msg, 'Copied. Now paste it in a message to ' + MAKER + '.');
+        else { hand.value = t; say(msg, 'Your browser would not copy it. Copy it from the box and send it to ' + MAKER + '.'); hand.focus(); hand.select(); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(fallbackCopy(t)); });
+      else done(fallbackCopy(t));
+    }
+    copy.addEventListener('click', function () { if (ready()) doCopy(); });
+    send.addEventListener('click', function () {
+      if (!ready()) return;
+      if (!navigator.share) { doCopy(); return; }
+      navigator.share({ text: rateText(pid) }).then(function () { say(msg, 'Thank you. If you picked ' + MAKER + ' and sent it, it is on its way.'); },
+        function (e) { if (e && e.name === 'AbortError') say(msg, 'Not sent. Your rating is still saved here.'); else doCopy(); });
+    });
+    row.appendChild(send); row.appendChild(copy);
+    [fs, word, nl, nt, info, row, msg, hand].forEach(function (x) { d.appendChild(x); });
+    paint(); openModal('Rate the game', d);
+  }
+  $('btnRate').addEventListener('click', function () { openRate(); });
+  $('btnFinal').addEventListener('click', openFinal);
+
   function openHelp() {
     var d = document.createElement('div');
     ['Each puzzle is a blank map of ' + city.place + ' with some marks on it: dots, lines or areas. There are no labels. Work out what the marks have in common or what they are.',
      'Type your answer in a word or two. You get 3 guesses. A guess that is empty, one letter or gibberish does not count, and neither does repeating one (on a subway line puzzle a single letter is a real guess, so it does count).',
      'Each wrong guess gives you a hint. When you solve it or run out, the map shows labels and the answer.',
+     'Your grade works like a test. A first guess earns 3 points, a second earns 2, a third earns 1 and a miss earns none. Your percentage is the points you earned out of the points you could have earned so far. Passing is ' + PASS + '%.',
      'There are ' + N + ' puzzles in ' + data.weeks.length + ' weeks. The puzzles in a week share a theme you can guess too. Open them in any order.',
      'Playing with family? Add players with the Players button, up to ' + MAX_PLAYERS + '. Each player has their own 3 guesses. After each turn the screen asks you to pass it on, and nobody sees another player\'s guesses or the answer until their own turn is done.',
      'Drag to move the map. Pinch, scroll or use the slider to zoom. With a keyboard, click the map and use the arrow keys and plus and minus.',
