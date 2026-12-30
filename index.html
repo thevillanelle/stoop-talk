@@ -6,10 +6,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stoop Talk</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="app">
+  <div id="tabs" role="tablist" aria-label="Games">
+    <button id="tabStoop" role="tab" aria-selected="true" aria-controls="stoop">Stoop Talk</button>
+    <button id="tabMetro" role="tab" aria-selected="false" aria-controls="metro" tabindex="-1">Metro Memory</button>
+  </div>
+  <div id="metro" role="tabpanel" aria-labelledby="tabMetro" hidden>
+    <div class="box">
+      <h1>Metro Memory</h1>
+      <p>Name every New York subway station you can remember. This one is a separate game by other people, on their own site, metro-memory.com.</p>
+      <p><a id="metroGo" class="btn" href="https://metro-memory.com/ny" target="_blank" rel="noopener">Play Metro Memory</a></p>
+      <p>It opens in a new window. Your Stoop Talk puzzle stays right where you left it, and Metro Memory does not count toward your grade.</p>
+    </div>
+  </div>
+  <div id="stoop" role="tabpanel" aria-labelledby="tabStoop">
   <header id="top">
     <button id="prev" class="icon" aria-label="Previous puzzle">&lsaquo;</button>
     <div id="tag"><span id="brand"></span><span id="which"></span></div>
@@ -83,6 +96,7 @@
       <p id="loading">Loading the map</p>
     </section>
   </main>
+  </div>
   <div id="modal" class="modal" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
       <div class="mhead"><h2 id="mtitle"></h2><button id="mclose" class="ghost">Close</button></div>
@@ -105,8 +119,8 @@
     </div>
   </div>
 </div>
-<script src="match.js?v=2"></script>
-<script src="scores.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="match.js?v=3"></script>
+<script src="scores.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

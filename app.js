@@ -71,7 +71,8 @@
   // ---------- sizing and view ----------
   function resize() {
     if (!box) return;
-    var r = cv.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;   // the other tab is open: keep the view as it is
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     vw = Math.max(r.width, 10); vh = Math.max(r.height, 10);
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
     var bw = (box.e - box.w) * COS, bh = box.n - box.s;
@@ -667,6 +668,21 @@
     if (!names.length) names = [$('setupRows').children.length > 1 ? 'Player 1' : 'You'];
     saved.players = []; names.forEach(function (n) { Scores.addPlayer(saved, uniqueName(n)); });
     saved.active = saved.players[0].id; store(); $('setup').hidden = true; start();
+  });
+
+  // ---------- the two tabs ----------
+  var TABS = [['tabStoop', 'stoop'], ['tabMetro', 'metro']];
+  function openTab(i) {
+    TABS.forEach(function (t, k) { var on = k === i, b = $(t[0]); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(t[1]).hidden = !on; });
+    dirty = true;
+  }
+  TABS.forEach(function (t, i) {
+    $(t[0]).addEventListener('click', function () { openTab(i); });
+    $(t[0]).addEventListener('keydown', function (e) {
+      var to = { ArrowRight: 1 - i, ArrowLeft: 1 - i, Home: 0, End: 1 }[e.key];
+      if (to == null) return;
+      e.preventDefault(); openTab(to); $(TABS[to][0]).focus();
+    });
   });
 
   // ---------- start ----------

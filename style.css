@@ -150,3 +150,17 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 #rateWho { font: inherit; font-size: 16px; min-height: 40px; padding: 0 8px; border-radius: 10px; border: 1.5px solid var(--plum2); background: #fff; color: var(--plum); }
 #rateNote:focus-visible, #rateHand:focus-visible, #rateWho:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #rateMsg { min-height: 21px; font-weight: 600; color: var(--emerald); }
+
+/* the two games */
+#tabs { display: flex; gap: 6px; padding: 6px 8px; background: var(--cream); border-bottom: 1px solid var(--line); flex: none; }
+#tabs button { flex: 1; min-height: 38px; padding: 0 10px; font-size: 15px; font-weight: 700; border-color: var(--line); background: transparent; }
+#tabs button[aria-selected=true] { background: var(--plum); border-color: var(--plum); color: var(--cream); }
+#stoop { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#metro { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: center; padding: 20px; }
+#stoop[hidden], #metro[hidden] { display: none; }
+#metro .box { width: min(440px, 100%); }
+#metro h1 { margin: 0 0 8px; font-size: 26px; }
+#metro p { margin: 0 0 16px; font-size: 16px; line-height: 1.45; }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 10px; background: var(--plum); color: var(--cream); font-size: 18px; font-weight: 700; text-decoration: none; }
+.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (min-width: 760px) { #tabs button { flex: none; padding: 0 18px; } }
