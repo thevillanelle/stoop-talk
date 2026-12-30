@@ -8,6 +8,6 @@
   "saved": "Dec 26, 2026",
   "box": { "s": 40.49, "w": -74.26, "n": 40.92, "e": -73.7 },
   "colors": { "water": "#8db3d4", "paper": "#ece6dc", "edge": "#cfc4b4", "land": "#f6f0e4", "local": "#e3dac9", "tert": "#d9cdb8", "prim": "#cbb99d", "moto": "#b49c7c", "mark": "#e0452b", "done": "#0b7a5c", "ink": "#1c2541", "cream": "#f7f1e6", "paper2": "#fffbf3", "ink2": "#4a5578", "gold": "#c98a10", "line": "#ddd2bf", "hintbg": "#f3e6c8" },
-  "credit": "Map © OpenStreetMap contributors (ODbL). Subway: MTA. Dec 26, 2026",
+  "credit": "Map © OpenStreetMap contributors (ODbL). Subway: MTA. Dec 26 and 29, 2026",
   "storageKey": "stoop-talk"
 }

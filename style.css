@@ -133,7 +133,13 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 
 /* the grade and the rating */
 #gradeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
-#grade { margin: 0; flex: 1 1 150px; font-size: 14px; font-weight: 700; }
+#grades { flex: 1 1 170px; }
+#grade { margin: 0; font-size: 14px; font-weight: 700; }
+#overall { margin: 0; font-size: 13px; color: var(--plum2); }
+.sets { display: flex; flex-wrap: wrap; gap: 6px; }
+.sets button { flex: 1 0 auto; min-height: 44px; padding: 0 10px; font-weight: 700; }
+.sets button[aria-pressed=true] { background: var(--plum); border-color: var(--plum); color: var(--cream); }
+.card .row { flex-wrap: wrap; }
 #gradeRow button { min-height: 36px; padding: 0 10px; font-size: 13px; }
 #btnFinal[hidden] { display: none; }
 #pct { margin: 4px 0 0; font-size: 15px; font-weight: 700; }
